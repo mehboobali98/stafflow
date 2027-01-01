@@ -941,8 +941,14 @@ README prose.
       written to a name that does not exist — and an indexing callback on a
       first save is exactly that. An index made that way has no prefix analyzer,
       so `Zephyr` stops finding `Zephyrine` while whole words still match, every
-      request still answers 200 and nothing is logged. searchkick could not do
-      this because it owned index creation itself; this gem hands it to you.
+      request still answers 200 and nothing is logged. This line used to say
+      searchkick could not do this because it owned index creation itself. That
+      was reasoned rather than checked. What its source has is a check: it names
+      its own analyzers in the query, and when Elasticsearch rejects one that is
+      missing it raises `Bad mapping - run reindex`. The query here names only
+      fields, so there is nothing to reject. Partial words did not match under
+      searchkick either: the models declared `word_start`, but the query never
+      asked for it with `match: :word_start`.
       `TenantSearch.reindex_all!` is the only thing that builds an index from
       its mapping, `db/seeds.rb` calls it last — after the callbacks, so it
       replaces what they left — and `rails elasticsearch:reindex` is the same
